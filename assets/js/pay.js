@@ -30,22 +30,31 @@
 
   function steps(row) {
     var html = "";
+    var current = isFinalPayment(row) ? row.installment_count : row.installment_number;
     for (var i = 1; i <= row.installment_count; i += 1) {
-      var cls = i < row.installment_number ? " pay-step--done" :
-        i === row.installment_number ? " pay-step--now" : "";
+      var cls = i < current ? " pay-step--done" :
+        i === current ? " pay-step--now" : "";
       html += '<span class="pay-step' + cls + '"></span>';
     }
     document.getElementById("progress").innerHTML = html;
+  }
+  function isFinalPayment(row) {
+    return row.status !== "paid" && row.status !== "cancelled" &&
+      Number(row.remaining_after_ghs) === 0;
   }
   function render(row) {
     invoice = row;
     document.getElementById("loading").hidden = true;
     document.getElementById("error").hidden = true;
     document.getElementById("invoice").hidden = false;
-    document.getElementById("hello").textContent = row.first_name + ", your next payment is ready.";
-    document.getElementById("kicker").textContent = "Payment " + row.installment_number + " of " + row.installment_count;
+    var finalPayment = isFinalPayment(row);
+    var paymentTitle = finalPayment ? "Final Payment" :
+      "Payment " + row.installment_number + " of " + row.installment_count;
+    document.getElementById("hello").textContent = row.first_name +
+      (finalPayment ? ", your final payment is ready." : ", your next payment is ready.");
+    document.getElementById("kicker").textContent = paymentTitle;
     document.getElementById("programme").textContent = row.programme;
-    document.getElementById("payment-label").textContent = "Payment " + row.installment_number + " of " + row.installment_count;
+    document.getElementById("payment-label").textContent = paymentTitle;
     document.getElementById("amount").textContent = money(row.amount_ghs);
     document.getElementById("due").textContent = dueText(row);
     document.getElementById("total").textContent = money(row.total_ghs);
