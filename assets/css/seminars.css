@@ -107,3 +107,6 @@
   .seminar__hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; padding-block: 2rem 3.5rem; }
   .seminar__instructor { grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; }
 }
+
+/* Keep in-page navigation headings below the shared sticky header. */
+.seminar h2[id] { scroll-margin-top: 8rem; }
