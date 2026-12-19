@@ -49,6 +49,14 @@ const publicPaths = [
   // _redirects. assets/js/main.js and assets/css/style.css went with them.
 ];
 
+// This offering is a review draft, not a public launch. Local/CI builds and
+// the explicitly approved feature-branch preview can show it. A Cloudflare
+// production build (or any unrelated preview branch) cannot ship the page
+// or its homepage link, even if the draft PR is merged by mistake.
+const seminarDraft = !process.env.CF_PAGES ||
+  process.env.CF_PAGES_BRANCH === "draft/get-paid-for-automation-live-2027";
+if (seminarDraft) publicPaths.push("seminars");
+
 /* --------------------------------------------------------------------------
    Includes
 
@@ -251,6 +259,9 @@ if (workshopPaths.length) {
   }).join("");
   fs.writeFileSync(sitemapFile, fs.readFileSync(sitemapFile, "utf8").replace("</urlset>", entries + "</urlset>"));
 }
+
+// Resolve the homepage include to nothing outside the draft preview.
+if (!seminarDraft) partialCache.set("seminar-offering.html", "");
 
 let processed = 0;
 for (const file of walkHtml(dist, [])) {
