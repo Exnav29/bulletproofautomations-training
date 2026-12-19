@@ -49,6 +49,15 @@ const publicPaths = [
   // _redirects. assets/js/main.js and assets/css/style.css went with them.
 ];
 
+// This offering is a review draft, not a public launch. Opt-in local review builds and
+// the explicitly approved feature-branch preview can show it. A Cloudflare
+// production build (or any unrelated preview branch) cannot ship the page
+// or its homepage link, even if the draft PR is merged by mistake.
+const seminarDraft = process.env.CF_PAGES
+  ? process.env.CF_PAGES_BRANCH === "draft/get-paid-for-automation-live-2027"
+  : process.env.SEMINAR_DRAFT_PREVIEW === "1";
+if (seminarDraft) publicPaths.push("seminars");
+
 /* --------------------------------------------------------------------------
    Includes
 
@@ -250,6 +259,16 @@ if (workshopPaths.length) {
     return "  <url>\n    <loc>" + workshops.ORIGIN + p + "</loc>\n  </url>\n";
   }).join("");
   fs.writeFileSync(sitemapFile, fs.readFileSync(sitemapFile, "utf8").replace("</urlset>", entries + "</urlset>"));
+}
+
+// Add the homepage listing only to the preview output, not the source or any
+// ordinary build. The normal homepage remains byte-identical to production.
+if (seminarDraft) {
+  const homeFile = path.join(dist, "index.html");
+  const home = fs.readFileSync(homeFile, "utf8");
+  const marker = '  <section class="wall" aria-labelledby="wall-title">';
+  if (!home.includes(marker)) throw new Error("Seminar preview homepage insertion point missing");
+  fs.writeFileSync(homeFile, home.replace(marker, "  <!-- include: seminar-offering.html -->\n\n" + marker));
 }
 
 let processed = 0;
