@@ -15,7 +15,7 @@ ten existing workshops, their database rows, the workshop checkout, or the cohor
 ## Review and deployment safety
 
 The page is in `seminars/get-paid-for-automation-live-2027/index.html`, with a homepage include.
-The build includes both in local/CI builds and the explicitly named Cloudflare preview branch
+The build includes both in opt-in local review builds (SEMINAR_DRAFT_PREVIEW=1 npm run build) and the explicitly named Cloudflare preview branch
 `draft/get-paid-for-automation-live-2027` only. No live form, waitlist, Paystack checkout or
 database integration exists. The page is noindex/nofollow and intentionally absent from sitemap.
 
